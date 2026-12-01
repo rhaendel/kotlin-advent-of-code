@@ -1,5 +1,6 @@
 package de.ronny_h.aoc.extensions.numbers
 
+import kotlin.experimental.ExperimentalTypeInference
 import kotlin.math.floor
 
 /**
@@ -40,3 +41,15 @@ fun Int.pow(power: Int): Int {
     }
     return result
 }
+
+@OptIn(ExperimentalTypeInference::class)
+@OverloadResolutionByLambdaReturnType
+@JvmName("intProductOf")
+inline fun <T> Collection<T>.productOf(selector: (T) -> Int): Long =
+    fold(1L) { acc, n -> Math.multiplyExact(acc, selector(n)) }
+
+@OptIn(ExperimentalTypeInference::class)
+@OverloadResolutionByLambdaReturnType
+@JvmName("longProductOf")
+inline fun <T> Collection<T>.productOf(selector: (T) -> Long): Long =
+    fold(1L) { acc, n -> Math.multiplyExact(acc, selector(n)) }

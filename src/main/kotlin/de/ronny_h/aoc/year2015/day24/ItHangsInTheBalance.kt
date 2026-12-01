@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2015.day24
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.productOf
 
 fun main() = ItHangsInTheBalance().run(11266889531, 77387711)
 
@@ -144,4 +145,4 @@ fun List<Int>.takeMinSizedGroupOneOfGroupsOfSameWeight(numberOfGroups: Int): Set
     )
 }
 
-fun List<Int>.quantumEntanglement() = fold(1L) { acc, item -> acc * item }
+fun List<Int>.quantumEntanglement() = productOf { it }

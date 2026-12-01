@@ -112,4 +112,39 @@ val IntegralNumbersTest by testSuite {
     ) { (number, power, result) ->
         number.pow(power) shouldBe result
     }
+
+    testSuite(
+        "The product of Ints",
+        listOf(
+            listOf<Int>() to 1,
+            listOf(1) to 1,
+            listOf(10_000) to 10_000,
+            listOf(1, 2, 3) to 6,
+            listOf(-1, 2, 3) to -6,
+        ),
+    ) { (ints, expected) ->
+        ints.productOf { it } shouldBe expected
+    }
+
+    test("Product of Ints checks Long overflow") {
+        val exception = shouldThrow<ArithmeticException> { listOf(Int.MAX_VALUE, Int.MAX_VALUE, 3).productOf { it } }
+        exception.message shouldBe "long overflow"
+    }
+
+    testSuite(
+        "The product of Longs",
+        listOf(
+            listOf<Long>() to 1L,
+            listOf(1L) to 1L,
+            listOf(10_000L) to 10_000L,
+            listOf(-1L, 2L, 3L) to -6L,
+        ),
+    ) { (longs, expected) ->
+        longs.productOf { it } shouldBe expected
+    }
+
+    test("Product of Longs checks Long overflow") {
+        val exception = shouldThrow<ArithmeticException> { listOf(Long.MAX_VALUE, 2L).productOf { it } }
+        exception.message shouldBe "long overflow"
+    }
 }
