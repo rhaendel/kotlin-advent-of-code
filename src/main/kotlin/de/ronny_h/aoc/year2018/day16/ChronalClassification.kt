@@ -2,6 +2,7 @@ package de.ronny_h.aoc.year2018.day16
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.collections.split
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = ChronalClassification().run(531, 649)
 
@@ -161,7 +162,7 @@ fun List<String>.parseCPUSamples(): List<CPUSample> {
                 break
             }
             val registersBefore = block[0].parseRegister("Before: ")
-            val operation = block[1].split(" ").map(String::toInt)
+            val operation = block[1].split(" ").integers
             val registersAfter = block[2].parseRegister("After:  ")
             add(CPUSample(registersBefore, operation[0], operation[1], operation[2], operation[3], registersAfter))
         }
@@ -169,7 +170,7 @@ fun List<String>.parseCPUSamples(): List<CPUSample> {
 }
 
 private fun String.parseRegister(prefix: String) =
-    substringAfter("$prefix[").substringBefore("]").split(", ").map(String::toInt)
+    substringAfter("$prefix[").substringBefore("]").split(", ").integers
 
 data class CPUSample(
     val registersBefore: List<Int>,

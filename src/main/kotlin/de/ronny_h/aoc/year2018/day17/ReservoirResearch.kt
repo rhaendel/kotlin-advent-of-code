@@ -4,6 +4,7 @@ import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.grids.Coordinates
 import de.ronny_h.aoc.extensions.grids.Grid
 import de.ronny_h.aoc.extensions.grids.MapGridBackend
+import de.ronny_h.aoc.extensions.numbers.integers
 import de.ronny_h.aoc.year2018.day17.Direction.*
 import kotlin.math.min
 
@@ -117,7 +118,7 @@ class VerticalSliceOfGround(input: List<String>) {
     private fun String.intAfter(delimiter: String): Int = substringAfter(delimiter).toInt()
 
     private fun String.intRangeAfter(delimiter: String): IntRange {
-        val (from, to) = substringAfter(delimiter).split("..").map(String::toInt)
+        val (from, to) = substringAfter(delimiter).split("..").integers
         return from..to
     }
 }

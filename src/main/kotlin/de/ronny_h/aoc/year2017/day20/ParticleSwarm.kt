@@ -2,6 +2,7 @@ package de.ronny_h.aoc.year2017.day20
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.combinations
+import de.ronny_h.aoc.extensions.numbers.longs
 import de.ronny_h.aoc.extensions.numbers.sumOfFirstNaturalNumbers
 import de.ronny_h.aoc.extensions.threedim.Vector
 import de.ronny_h.aoc.extensions.threedim.Vector.Companion.ZERO
@@ -97,6 +98,6 @@ private fun String.toVector(name: String): Vector {
         .substringBefore(">")
         .split(",")
         .map(String::trim)
-        .map(String::toLong)
+        .longs
     return Vector(x, y, z)
 }

@@ -2,6 +2,7 @@ package de.ronny_h.aoc.year2015.day06
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.grids.Coordinates
+import de.ronny_h.aoc.extensions.numbers.integers
 import de.ronny_h.aoc.year2015.day06.Action.*
 
 fun main() = FireHazard().run(400410, 15343601)
@@ -37,8 +38,8 @@ class FireHazard : AdventOfCode<Int>(2015, 6) {
             else -> error("invalid start of line: $line")
         }
         val (from, to) = line.substring(action.text.length).split(" through ")
-        val (fromRow, fromCol) = from.split(',').map(String::toInt)
-        val (toRow, toCol) = to.split(',').map(String::toInt)
+        val (fromRow, fromCol) = from.split(',').integers
+        val (toRow, toCol) = to.split(',').integers
         return SwitchLight(action, Coordinates(fromCol, fromRow), Coordinates(toCol, toRow))
     }
 

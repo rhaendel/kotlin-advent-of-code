@@ -2,6 +2,7 @@ package de.ronny_h.aoc.year2025.day09
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.grids.Coordinates
+import de.ronny_h.aoc.extensions.numbers.integers
 import de.ronny_h.aoc.extensions.symmetricalCombinations
 import kotlin.math.abs
 import kotlin.math.max
@@ -68,7 +69,7 @@ data class LineSegment(val s: Coordinates, val t: Coordinates) {
 
 fun List<String>.parseTiles() = map {
     it.split(",")
-        .map(String::toInt)
+        .integers
         .let { (x, y) -> Coordinates(x, y) }
 }
 

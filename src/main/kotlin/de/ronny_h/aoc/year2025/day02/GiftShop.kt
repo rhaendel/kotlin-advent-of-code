@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2025.day02
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.longs
 
 fun main() = GiftShop().run(32976912643, 54446379122)
 
@@ -50,6 +51,6 @@ fun List<String>.parseIdRanges() = first()
     .map { range ->
         val (from, to) = range
             .split("-")
-            .map(String::toLong)
+            .longs
         from..to
     }

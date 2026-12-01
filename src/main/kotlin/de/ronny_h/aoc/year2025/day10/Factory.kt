@@ -3,7 +3,7 @@ package de.ronny_h.aoc.year2025.day10
 import com.microsoft.z3.*
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.allSublistsOf
-import de.ronny_h.aoc.extensions.memoize
+import de.ronny_h.aoc.extensions.numbers.integers
 import de.ronny_h.aoc.extensions.substringBetween
 import de.ronny_h.aoc.year2025.day10.LightState.OFF
 import de.ronny_h.aoc.year2025.day10.LightState.ON
@@ -29,8 +29,8 @@ fun List<String>.parseMachineDescriptions(): List<MachineDescription> =
             indicatorLights = line.substringBefore("] (").drop(1)
                 .map { if (it == '#') ON else OFF },
             wiringSchematics = line.substringBetween("] ", " {")
-                .split(" ").map { it.drop(1).dropLast(1).split(",").map(String::toInt) },
-            joltage = line.substringAfter(") {").dropLast(1).split(",").map(String::toInt),
+                .split(" ").map { it.drop(1).dropLast(1).split(",").integers },
+            joltage = line.substringAfter(") {").dropLast(1).split(",").integers,
         )
     }
 

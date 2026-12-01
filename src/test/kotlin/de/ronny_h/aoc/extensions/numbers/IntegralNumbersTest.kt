@@ -147,4 +147,26 @@ val IntegralNumbersTest by testSuite {
         val exception = shouldThrow<ArithmeticException> { listOf(Long.MAX_VALUE, 2L).productOf { it } }
         exception.message shouldBe "long overflow"
     }
+
+    testSuite(
+        "integers property maps a Collection<String> to List<Int>",
+        listOf(
+            listOf<String>() to listOf(),
+            listOf("1", "2", "3") to listOf(1, 2, 3),
+            listOf("${Int.MIN_VALUE}", "0", "${Int.MAX_VALUE}") to listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE),
+        ),
+    ) { (strings, expected) ->
+        strings.integers shouldBe expected
+    }
+
+    testSuite(
+        "longs property maps a Collection<String> to List<Long>",
+        listOf(
+            listOf<String>() to listOf(),
+            listOf("1", "2", "3") to listOf(1L, 2L, 3L),
+            listOf("${Long.MIN_VALUE}", "0", "${Long.MAX_VALUE}") to listOf(Long.MIN_VALUE, 0L, Long.MAX_VALUE),
+        ),
+    ) { (strings, expected) ->
+        strings.longs shouldBe expected
+    }
 }

@@ -5,6 +5,7 @@ import de.ronny_h.aoc.extensions.graphs.shortestpath.AStar
 import de.ronny_h.aoc.extensions.grids.Coordinates
 import de.ronny_h.aoc.extensions.grids.Coordinates.Companion.ZERO
 import de.ronny_h.aoc.extensions.grids.Direction
+import de.ronny_h.aoc.extensions.numbers.integers
 import de.ronny_h.aoc.year2018.day22.RegionType.*
 import de.ronny_h.aoc.year2018.day22.Tool.*
 
@@ -21,7 +22,7 @@ class ModeMaze : AdventOfCode<Int>(2018, 22) {
 
 class CaveSystem(input: List<String>) {
     val depth: Int = input[0].substringAfter("depth: ").toInt()
-    val target: Coordinates = input[1].substringAfter("target: ").split(',').map(String::toInt).let {
+    val target: Coordinates = input[1].substringAfter("target: ").split(',').integers.let {
         Coordinates(it[0], it[1])
     }
 

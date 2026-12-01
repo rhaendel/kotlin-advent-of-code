@@ -3,6 +3,7 @@ package de.ronny_h.aoc.year2024.day11
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.memoize
 import de.ronny_h.aoc.extensions.numbers.digitCount
+import de.ronny_h.aoc.extensions.numbers.longs
 import de.ronny_h.aoc.extensions.numbers.pow
 
 fun main() = PlutonianPebbles().run(193899, 229682160383225)
@@ -11,7 +12,7 @@ class PlutonianPebbles : AdventOfCode<Long>(2024, 11) {
     private fun parseStones(input: List<String>) = input
         .first()
         .split(" ")
-        .map(String::toLong)
+        .longs
         .toMutableList()
 
     private val cacheDigitCounts = mutableMapOf<Long, Int>()

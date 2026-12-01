@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2024.day07
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.longs
 import de.ronny_h.aoc.extensions.numbers.pow
 
 fun main() = BridgeRepair().run(1399219271639, 275791737999003)
@@ -8,7 +9,7 @@ fun main() = BridgeRepair().run(1399219271639, 275791737999003)
 class BridgeRepair : AdventOfCode<Long>(2024, 7) {
     private fun parseEquations(input: List<String>) = input.map { line ->
         val (result, numbers) = line.split(": ")
-        Equation(result.toLong(), numbers.split(" ").map(String::toLong))
+        Equation(result.toLong(), numbers.split(" ").longs)
     }
 
     override fun part1(input: List<String>) = parseEquations(input)

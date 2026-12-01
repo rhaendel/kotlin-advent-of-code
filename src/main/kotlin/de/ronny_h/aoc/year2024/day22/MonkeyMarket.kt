@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2024.day22
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.longs
 import de.ronny_h.aoc.extensions.numbers.onesDigit
 
 fun main() = MonkeyMarket().run(17965282217, 2152)
@@ -18,7 +19,7 @@ class MonkeyMarket : AdventOfCode<Long>(2024, 22) {
     }
 
     override fun part1(input: List<String>): Long = input
-        .map(String::toLong)
+        .longs
         .sumOf {
             var secret = it
             repeat(2000) {
@@ -31,7 +32,7 @@ class MonkeyMarket : AdventOfCode<Long>(2024, 22) {
 
     override fun part2(input: List<String>): Long {
         val buyers = input
-            .map(String::toLong)
+            .longs
             .map {
                 val prices = listPrices(it, 2000)
                 Buyer(prices, prices.changes())

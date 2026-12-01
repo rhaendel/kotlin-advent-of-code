@@ -2,12 +2,13 @@ package de.ronny_h.aoc.year2017.day10
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.collections.MutableRingList
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = KnotHash().run("3770", "a9d0e68649d0174c8756a59ba21d4dc6")
 
 class KnotHash : AdventOfCode<String>(2017, 10) {
     override fun part1(input: List<String>): String {
-        val lengths = input.single().split(",").map(String::toInt)
+        val lengths = input.single().split(",").integers
         val size = if (lengths.size < 5) 5 else 256  // just for testing
         return sparseHashProduct(size, lengths).toString()
     }

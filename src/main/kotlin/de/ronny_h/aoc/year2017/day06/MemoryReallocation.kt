@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2017.day06
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = MemoryReallocation().run(12841, 8038)
 
@@ -12,7 +13,7 @@ class MemoryReallocation : AdventOfCode<Int>(2017, 6) {
 
     private fun List<String>.findLoop(): Loop {
         val seenConfigurations = mutableMapOf<List<Int>, Int>()
-        var memoryBanks = first().split(" ", "\t").map(String::toInt)
+        var memoryBanks = first().split(" ", "\t").integers
 
         var cycles = -1
         var loopStart: Int?

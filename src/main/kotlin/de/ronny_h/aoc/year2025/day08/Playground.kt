@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2025.day08
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.longs
 import de.ronny_h.aoc.extensions.symmetricalCombinations
 import de.ronny_h.aoc.extensions.threedim.Vector
 import de.ronny_h.aoc.extensions.threedim.Vector.Companion.ZERO
@@ -13,7 +14,7 @@ class Playground : AdventOfCode<Long>(2025, 8) {
     override fun part2(input: List<String>): Long = JunctionBoxConnector(input).connectShortest()
 }
 
-fun List<String>.parseJunctionBoxes() = map { it.split(",").map(String::toLong) }
+fun List<String>.parseJunctionBoxes() = map { it.split(",").longs }
     .map { (x, y, z) -> Vector(x, y, z) }
 
 class JunctionBoxConnector(input: List<String>) {

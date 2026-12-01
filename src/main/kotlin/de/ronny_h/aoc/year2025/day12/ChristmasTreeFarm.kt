@@ -3,6 +3,7 @@ package de.ronny_h.aoc.year2025.day12
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.collections.split
 import de.ronny_h.aoc.extensions.grids.SimpleCharGrid
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = ChristmasTreeFarm().run(454, 0)
 
@@ -34,8 +35,8 @@ private fun List<String>.parseShape() = PresentShape(
 // 4x4: 0 0 0 0 2 0
 private fun String.parseRegion(): Region {
     val (dimensions, presents) = split(": ")
-    val (width, length) = dimensions.split("x").map(String::toInt)
-    return Region(width, length, presents.split(" ").map(String::toInt))
+    val (width, length) = dimensions.split("x").integers
+    return Region(width, length, presents.split(" ").integers)
 }
 
 data class Presents(val shapes: List<PresentShape>, val regions: List<Region>)

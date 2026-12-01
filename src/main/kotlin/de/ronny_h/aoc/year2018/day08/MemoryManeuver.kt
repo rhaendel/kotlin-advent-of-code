@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2018.day08
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = MemoryManeuver().run(45618, 22306)
 
@@ -20,7 +21,7 @@ data class Node(private val meta: List<Int>, private val children: List<Node>) {
 }
 
 fun List<String>.parseTreeNodes(): Node {
-    val numbers = single().split(" ").map(String::toInt)
+    val numbers = single().split(" ").integers
 
     fun parseSubtree(numbers: List<Int>): Pair<Node, Int> {
         val childCount = numbers[0]

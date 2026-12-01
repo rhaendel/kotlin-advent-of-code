@@ -53,3 +53,9 @@ inline fun <T> Collection<T>.productOf(selector: (T) -> Int): Long =
 @JvmName("longProductOf")
 inline fun <T> Collection<T>.productOf(selector: (T) -> Long): Long =
     fold(1L) { acc, n -> Math.multiplyExact(acc, selector(n)) }
+
+val Collection<String>.integers
+    get() = map(String::toInt)
+
+val Collection<String>.longs
+    get() = map(String::toLong)

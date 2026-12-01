@@ -2,6 +2,7 @@ package de.ronny_h.aoc.year2025.day05
 
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.collections.split
+import de.ronny_h.aoc.extensions.numbers.longs
 
 fun main() = Cafeteria().run(885, 348115621205535)
 
@@ -45,9 +46,9 @@ fun List<String>.parseIngredients(): Ingredients {
     val (fresh, available) = split()
     return Ingredients(
         fresh.map {
-            val (from, to) = it.split("-").map(String::toLong)
+            val (from, to) = it.split("-").longs
             from..to
         },
-        available.map(String::toLong)
+        available.longs
     )
 }

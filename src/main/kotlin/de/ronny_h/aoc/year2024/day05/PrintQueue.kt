@@ -1,6 +1,7 @@
 package de.ronny_h.aoc.year2024.day05
 
 import de.ronny_h.aoc.AdventOfCode
+import de.ronny_h.aoc.extensions.numbers.integers
 
 fun main() = PrintQueue().run(6384, 5353)
 
@@ -15,8 +16,7 @@ class PrintQueue : AdventOfCode<Int>(2024, 5) {
     private fun parseUpdates(input: List<String>): List<List<Int>> = input
         .dropWhile { !it.contains(",") }
         .map {
-            it.split(",")
-                .map(String::toInt)
+            it.split(",").integers
         }
 
     override fun part1(input: List<String>): Int {
