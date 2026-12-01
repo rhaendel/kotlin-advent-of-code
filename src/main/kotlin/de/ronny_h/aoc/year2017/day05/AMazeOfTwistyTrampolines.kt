@@ -13,7 +13,7 @@ class AMazeOfTwistyTrampolines : AdventOfCode<Int>(2017, 5) {
 
         var stepCount = 0
         var instructionPointer = 0
-        while (instructionPointer in 0..jumpOffsets.lastIndex) {
+        while (instructionPointer in jumpOffsets.indices) {
             val jumpOffset = jumpOffsets[instructionPointer]
             jumpOffsets[instructionPointer] += if (decreaseIfJumpGreaterThanTwo && jumpOffset > 2) {
                 -1

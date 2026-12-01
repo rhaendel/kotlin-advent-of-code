@@ -49,7 +49,7 @@ class FractalArtGrid(size: Int) : Grid<Char>(size, size, off) {
 
     override fun Char.toElementType(): Char = this
 
-    fun countPixelsThatAreOn(): Int = forEachElement { _, _, e -> e }.filter { it == on }.count()
+    fun countPixelsThatAreOn(): Int = forEachElement { _, _, e -> e }.count { it == on }
 
     fun applyRules(rules: RuleSet): FractalArtGrid {
         val squareSize = if (height % 2 == 0) 2 else 3

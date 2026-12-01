@@ -8,8 +8,8 @@ fun main() = CodeChronicle().run(2993, 0)
 
 class CodeChronicle : AdventOfCode<Int>(2024, 25) {
     companion object {
-        private val filled = '#'
-        private val empty = '.'
+        private const val filled = '#'
+        private const val empty = '.'
 
         fun List<String>.convertToLocksAndKeys() = split()
             .map { block ->

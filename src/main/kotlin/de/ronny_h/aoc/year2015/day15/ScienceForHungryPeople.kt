@@ -13,17 +13,14 @@ class ScienceForHungryPeople : AdventOfCode<Int>(2015, 15) {
 
     override fun part1(input: List<String>): Int {
         val ingredients = input.parseIngredients()
-        return sequenceNumbersOfEqualSum(ingredients.size, totalTeaspoons)
-            .map { totalScoreOf(ingredients, it) }
-            .max()
+        return sequenceNumbersOfEqualSum(ingredients.size, totalTeaspoons).maxOf { totalScoreOf(ingredients, it) }
     }
 
     override fun part2(input: List<String>): Int {
         val ingredients = input.parseIngredients()
         return sequenceNumbersOfEqualSum(ingredients.size, totalTeaspoons)
             .filter { calorieTotalOf(ingredients, it) == totalCalories }
-            .map { totalScoreOf(ingredients, it) }
-            .max()
+            .maxOf { totalScoreOf(ingredients, it) }
     }
 
     private fun calorieTotalOf(ingredients: List<Ingredient>, teaspoons: List<Int>): Int =

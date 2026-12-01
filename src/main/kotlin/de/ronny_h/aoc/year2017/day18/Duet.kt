@@ -9,6 +9,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
+import kotlin.time.Duration.Companion.milliseconds
 
 fun main() = Duet().run(9423, 7620)
 
@@ -17,7 +18,6 @@ class Duet : AdventOfCode<Long>(2017, 18) {
         return@runBlocking Program(input).run()
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun part2(input: List<String>): Long = runBlocking {
         val channel0 = Channel<Long>(UNLIMITED)
         val channel1 = Channel<Long>(UNLIMITED)
@@ -49,7 +49,7 @@ class Duet : AdventOfCode<Long>(2017, 18) {
         channel1: Channel<Long>,
     ) {
         while (true) {
-            delay(100)
+            delay(100.milliseconds)
             if (program0.isReceiving && program1.isReceiving && channel0.isEmpty && channel1.isEmpty) {
                 println("deadlock detected!")
                 return
@@ -266,5 +266,4 @@ class Program(
 
     fun getNumberOfSends(): Long = registers.getValue(NUMBER_OF_SENDS_REGISTER)
     fun getNumberOfMultiplies(): Long = registers.getValue(NUMBER_OF_MULTIPLY_REGISTER)
-    fun getRegisterValue(register: String): Long = registers.getValue(register)
 }

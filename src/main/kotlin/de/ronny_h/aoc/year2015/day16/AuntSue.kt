@@ -19,14 +19,11 @@ class AuntSue : AdventOfCode<Int>(2015, 16) {
     )
 
     override fun part1(input: List<String>): Int = input
-        .parseSues()
-        .filter { sue -> sue.attributes.all { attributesFromTickerTape.get(it.key) == it.value } }
-        .single()
+        .parseSues().single { sue -> sue.attributes.all { attributesFromTickerTape[it.key] == it.value } }
         .number
 
     override fun part2(input: List<String>): Int = input
-        .parseSues()
-        .filter { sue ->
+        .parseSues().single { sue ->
             sue.attributes.all {
                 when (it.key) {
                     "cats", "trees" -> attributesFromTickerTape.getValue(it.key) < it.value
@@ -35,7 +32,6 @@ class AuntSue : AdventOfCode<Int>(2015, 16) {
                 }
             }
         }
-        .single()
         .number
 }
 

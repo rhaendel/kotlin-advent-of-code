@@ -149,7 +149,11 @@ class CrossedWires : AdventOfCode<String>(2024, 24) {
         val second = first { it.out == secondOut }
         val oneSwapped = first.copy(out = secondOut)
         val twoSwapped = second.copy(out = firstOut)
-        return filter { it.out !in listOf(firstOut, secondOut) } + oneSwapped + twoSwapped
+        return buildList {
+            addAll(this@swapOutWires.filter { it.out !in listOf(firstOut, secondOut) })
+            add(oneSwapped)
+            add(twoSwapped)
+        }
     }
 
     fun add(

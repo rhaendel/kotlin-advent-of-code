@@ -129,15 +129,15 @@ fun findPlayerWins(boss: BossStats, player: PlayerStats, hardModeHitPoints: Int 
         return spells
             .map { nextSpell ->
                 findPlayerWins(newState, nextSpell, spellsCast + spell)
-                    .also { result -> cache.put(newState to nextSpell, result) }
+                    .also { result -> cache[newState to nextSpell] = result }
             }
-            .filter { it.playerWins == true }
+            .filter { it.playerWins }
             .minByOrNull { it.manaSpent }
             ?: Result(false, emptyList(), Int.MAX_VALUE)
     }
 
     return spells
         .map { findPlayerWins(State(emptySet(), player.mana, player.hitPoints, boss.hitPoints), it, emptyList()) }
-        .filter { it.playerWins == true }
+        .filter { it.playerWins }
         .minBy { it.manaSpent }
 }

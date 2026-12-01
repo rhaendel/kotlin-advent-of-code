@@ -21,8 +21,8 @@ class MedicineForRudolph : AdventOfCode<Int>(2015, 19) {
                     producedMolecules.add(
                         startMolecule.substring(
                             0,
-                            it.range.start
-                        ) + replacement.to + startMolecule.substring(it.range.endInclusive + 1)
+                            it.range.first
+                        ) + replacement.to + startMolecule.substring(it.range.last + 1)
                     )
                 }
         }
@@ -59,8 +59,8 @@ class MedicineForRudolph : AdventOfCode<Int>(2015, 19) {
                                 Arguments(
                                     arg.molecule.substring(
                                         0,
-                                        it.range.start
-                                    ) + replacement.from + arg.molecule.substring(it.range.endInclusive + 1),
+                                        it.range.first
+                                    ) + replacement.from + arg.molecule.substring(it.range.last + 1),
                                     arg.steps + 1
                                 )
                             )
