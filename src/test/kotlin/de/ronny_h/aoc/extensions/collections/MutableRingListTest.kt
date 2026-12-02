@@ -45,6 +45,10 @@ val MutableRingListTest by testSuite {
         mutableRingListOf("abcde")[2] shouldBe 'c'
     }
 
+    test("headValue returns the first element") {
+        mutableRingListOf("abcde").headValue shouldBe 'a'
+    }
+
     test("set(index, value) sets the value at index") {
         val list = mutableRingListOf("abcde")
 
@@ -140,6 +144,16 @@ val MutableRingListTest by testSuite {
         mutableRingListOf("abcde").shiftLeft(5).toJoinedString() shouldBe "abcde"
 
         mutableRingListOf("abcde").shiftLeft(7).toJoinedString() shouldBe "cdeab"
+    }
+
+    test("next() shifts one left and returns the new headValue") {
+        mutableRingListOf("a").next() shouldBe 'a'
+        val ringList = mutableRingListOf("abcde")
+        ringList.next() shouldBe 'b'
+        ringList.next() shouldBe 'c'
+        ringList.next() shouldBe 'd'
+        ringList.next() shouldBe 'e'
+        ringList.next() shouldBe 'a'
     }
 
     test("get after shiftRight returns the shifted elements") {

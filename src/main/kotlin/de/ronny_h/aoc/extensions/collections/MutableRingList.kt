@@ -12,6 +12,8 @@ class MutableRingList<T>() {
     private var head: Node<T> = EmptyNode()
     var size = 0
         private set
+    val headValue: T
+        get() = head.value
 
     constructor(initialList: List<T>) : this() {
         initialList.forEach { add(it) }
@@ -84,6 +86,14 @@ class MutableRingList<T>() {
     fun shiftLeft(n: Int): MutableRingList<T> {
         head = head.goSteps(n)
         return this
+    }
+
+    /**
+     * Moves 1 element from the front to the end and returns the new [headValue].
+     */
+    fun next(): T {
+        shiftLeft(1)
+        return headValue
     }
 
     /**
@@ -194,7 +204,7 @@ class MutableRingList<T>() {
         override lateinit var next: Node<T>
     }
 
-    private class EmptyNode<T>() : Node<T> {
+    private class EmptyNode<T> : Node<T> {
         override var value: T
             get() = throw IllegalStateException("An EmptyNode has no value.")
             set(_) = throw IllegalStateException("An EmptyNode has no value.")
