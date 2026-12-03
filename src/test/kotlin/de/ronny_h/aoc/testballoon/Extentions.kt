@@ -22,17 +22,19 @@ fun <K, V> TestSuiteScope.testSuite(
 
 fun <T> TestSuiteScope.test(
     values: Collection<T>,
+    name: (Int, T) -> String = { _, it -> it.toString() },
     action: suspend Test.ExecutionScope.(T) -> Unit,
-) = values.forEach {
-    test(it.toString()) {
-        action(it)
+) = values.forEachIndexed { index, value ->
+    test(name(index, value)) {
+        action(value)
     }
 }
 
 fun <T> TestSuiteScope.testSuite(
     name: String,
     values: Collection<T>,
+    eachName: (Int, T) -> String = { _, it -> it.toString() },
     action: suspend Test.ExecutionScope.(T) -> Unit,
 ) = testSuite(name) {
-    test(values, action)
+    test(values, eachName, action)
 }
