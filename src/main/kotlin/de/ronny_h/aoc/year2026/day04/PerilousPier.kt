@@ -16,9 +16,11 @@ fun String.minNumberOfInstructions(): Int {
         var pattern = substring(0, patternLength)
         forEachIndexed { index, color ->
             val at = index % pattern.length
-            if (pattern[at] == illegible) {
+            if (color == illegible) {
+                // nothing to do
+            } else if (pattern[at] == illegible) {
                 pattern = pattern.replaceRange(at, at + 1, "$color")
-            } else if (color != illegible && pattern[at] != color) {
+            } else if (pattern[at] != color) {
                 continue@nextLength
             }
         }
