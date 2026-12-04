@@ -12,14 +12,14 @@ class PerilousPier : AdventOfCode<Int>(2026, 4) {
 }
 
 fun String.minNumberOfInstructions(): Int {
-    (1..length).forEach { patternLength ->
+    nextLength@ for (patternLength in 1..length) {
         var pattern = substring(0, patternLength)
         forEachIndexed { index, color ->
             val at = index % pattern.length
             if (pattern[at] == illegible) {
                 pattern = pattern.replaceRange(at, at + 1, "$color")
-            } else if (pattern[at] != color) {
-                return@forEachIndexed
+            } else if (color != illegible && pattern[at] != color) {
+                continue@nextLength
             }
         }
         if (pattern.matchesByRepeating(this)) return patternLength
@@ -29,8 +29,7 @@ fun String.minNumberOfInstructions(): Int {
 
 fun String.matchesByRepeating(barcode: String): Boolean {
     barcode.forEachIndexed { index, color ->
-        val patternAt = this[index % length]
-        if (color != patternAt && color != illegible) return false
+        if (color != illegible && color != this[index % length]) return false
     }
     return true
 }
