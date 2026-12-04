@@ -22,16 +22,9 @@ fun String.minNumberOfInstructions(): Int {
                 continue@nextLength
             }
         }
-        if (pattern.matchesByRepeating(this)) return patternLength
+        return patternLength
     }
     return length
-}
-
-fun String.matchesByRepeating(barcode: String): Boolean {
-    barcode.forEachIndexed { index, color ->
-        if (color != illegible && color != this[index % length]) return false
-    }
-    return true
 }
 
 private const val illegible = '?'

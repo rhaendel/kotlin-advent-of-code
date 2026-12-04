@@ -35,22 +35,6 @@ val PerilousPierTest by testSuite {
         barcode.minNumberOfInstructions() shouldBe expected
     }
 
-    testSuite(
-        "matchesByRepeating tests if an instruction sequence matches a barcode",
-        listOf(
-            Triple("?", "?", true),
-            Triple("?v", "?v", true),
-            Triple("?v", "?vb", false),
-            Triple("ab", "abab", true),
-            Triple("ab", "ababa", true),
-            Triple("o?yv?", "o??v???y", true),
-            Triple("o??v?", "o??v???y", false),
-            Triple("ovyvo", "o??v???y", true),
-        ),
-    ) { (pattern, barcode, expected) ->
-        pattern.matchesByRepeating(barcode) shouldBe expected
-    }
-
     test("part 2: fewest number of instructions for the giant barcode") {
         val input = """
             rro??
