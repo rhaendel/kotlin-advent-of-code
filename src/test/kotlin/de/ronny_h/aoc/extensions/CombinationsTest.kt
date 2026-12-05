@@ -74,6 +74,46 @@ val CombinationsTest by testSuite {
     }
 
     testSuite(
+        "allCombinationsOfMaxLength",
+        listOf(
+            Triple(listOf(1, 2), 1, listOf(listOf(), listOf(1), listOf(2))),
+            Triple(
+                listOf(1, 2), 2, listOf(
+                    listOf(),
+                    listOf(1), listOf(2),
+                    listOf(1, 1), listOf(1, 2), listOf(2, 1), listOf(2, 2),
+                )
+            ),
+            Triple(
+                listOf(1, 2, 3), 2, listOf(
+                    listOf(),
+                    listOf(1), listOf(2), listOf(3),
+                    listOf(1, 1), listOf(1, 2), listOf(1, 3),
+                    listOf(2, 1), listOf(2, 2), listOf(2, 3),
+                    listOf(3, 1), listOf(3, 2), listOf(3, 3),
+                )
+            )
+        ),
+    ) { (list, n, expected) ->
+        list.allCombinationsOfMaxLength(n).toList() shouldBe expected
+    }
+
+    testSuite(
+        "allCombinationsOfLength",
+        listOf(
+            Triple(listOf(1, 2), 1, listOf(listOf(1), listOf(2))),
+            Triple(
+                listOf(1, 2), 2,
+                listOf(
+                    listOf(1, 1), listOf(1, 2), listOf(2, 1), listOf(2, 2),
+                ),
+            ),
+        ),
+    ) { (list, n, expected) ->
+        list.allCombinationsOfLength(n) shouldBe expected
+    }
+
+    testSuite(
         "permutationsOf() yields all possible permutations of the given list elements",
         mapOf(
             emptyList<Int>() to listOf(emptyList()),

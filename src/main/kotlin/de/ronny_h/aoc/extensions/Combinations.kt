@@ -38,6 +38,27 @@ fun <A, B> combinationsOf(first: List<A>, second: List<B>) = sequence {
     }
 }
 
+fun <T> List<T>.allCombinationsOfMaxLength(n: Int): Sequence<List<T>> = sequence {
+    (0..n).forEach { length ->
+        this@allCombinationsOfMaxLength.allCombinationsOfLength(length).forEach {
+            yield(it)
+        }
+    }
+}
+
+fun <T> List<T>.allCombinationsOfLength(n: Int): List<List<T>> {
+    if (n == 0) return listOf(emptyList())
+
+    val original = this
+    return buildList {
+        original.allCombinationsOfLength(n - 1).forEach { smallerCombination ->
+            original.forEach { element ->
+                add(smallerCombination + element)
+            }
+        }
+    }
+}
+
 /**
  * @return A sequence of lists containing all permutations of the original one.
  */
