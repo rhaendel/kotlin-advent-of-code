@@ -11,8 +11,10 @@ data class Coordinates(val x: Int, val y: Int) : Comparable<Coordinates> {
 
     operator fun plus(other: Coordinates) = Coordinates(x + other.x, y + other.y)
     operator fun minus(other: Coordinates) = Coordinates(x - other.x, y - other.y)
+    operator fun unaryMinus() = Coordinates(-x, -y)
 
     operator fun times(other: Int) = Coordinates(x * other, y * other)
+    operator fun div(other: Int) = Coordinates(x / other, y / other)
 
     operator fun plus(direction: Direction) = Coordinates(x + direction.x, y + direction.y)
 
