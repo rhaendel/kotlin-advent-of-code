@@ -43,4 +43,15 @@ val LavaFlowsTest by testSuite {
         """.asList()
         LavaFlows().part2(input) shouldBe "2,2"
     }
+
+    testSuite(
+        "removeAt",
+        listOf(
+            Triple(mapOf("a" to listOf(0, 1)), 0, mapOf("a" to listOf(1))),
+            Triple(mapOf("a" to listOf(0, 1)), 1, mapOf("a" to listOf(0))),
+            Triple(mapOf("a" to listOf(0, 1, 2)), 1, mapOf("a" to listOf(0, 2))),
+        )
+    ) { (map, index, result) ->
+        map.removeAt("a", index) shouldBe result
+    }
 }
