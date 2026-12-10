@@ -4,16 +4,19 @@ import com.microsoft.z3.*
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.grids.Coordinates
 import de.ronny_h.aoc.year2026.day07.Instruction.*
+import io.github.oshai.kotlinlogging.KotlinLogging
 
 fun main() = LavaFlows().run("11063,10112", "")
+
+private val logger = KotlinLogging.logger {}
 
 class LavaFlows : AdventOfCode<String>(2026, 7) {
     override fun part1(input: List<String>): String = findShovel(input)
 
-    override fun part2(input: List<String>): String = findTheBigX(input)
+    override fun part2(input: List<String>): String = input.findTheLocationOf("X")
 
     private fun findShovel(input: List<String>): String {
-        val (known, unknown) = input.parseLocationInstructions().partition { it is At }
+        val [known, unknown] = input.parseLocationInstructions().partition { it is At }
         val knownLocations = known.associate {
             it as At
             it.name to it.location
@@ -41,19 +44,19 @@ fun List<String>.parseLocationInstructions(): List<Instruction> =
     mapNotNull { line ->
         when {
             line.contains(" at ") -> {
-                val (name, coord) = line.split(atPattern)
+                val [name, coord] = line.split(atPattern)
                 val coordinates = coord.split(",").map(String::toInt)
                 At(name, Coordinates(coordinates[0], coordinates[1]))
             }
 
             line.contains(" from ") -> {
-                val (name, off, other) = line.split(fromPattern)
+                val [name, off, other] = line.split(fromPattern)
                 val offset = off.split(",").map(String::toInt)
                 RelativeTo(name, other, Coordinates(offset[0], offset[1]))
             }
 
             line.contains(" is between ") -> {
-                val (name, first, second) = line.split(betweenPattern)
+                val [name, first, second] = line.split(betweenPattern)
                 Between(name, first, second)
             }
 
@@ -70,13 +73,13 @@ fun findLocationOf(
     knownLocations[name]?.let { return it }
 
     val options = unknownLocations[name] ?: return null
-    for ((i, instruction) in options.withIndex()) {
+    for ([i, instruction] in options.withIndex()) {
         val remainingUnknowns = unknownLocations.removeAt(name, i)
         when (instruction) {
             is RelativeTo -> {
-                println("searching for $name relative to ${instruction.other}", level)
+                log("searching for $name relative to ${instruction.other}", level)
                 val other = findLocationOf(instruction.other, knownLocations, remainingUnknowns, level + 1)
-                    .also { println(it, level) }
+                    .also { log(it, level) }
                     ?: continue
                 val location = other + instruction.offset
                 knownLocations[instruction.name] = location
@@ -84,12 +87,12 @@ fun findLocationOf(
             }
 
             is Between -> {
-                println("searching for $name between ${instruction.first} and ${instruction.second}", level)
+                log("searching for $name between ${instruction.first} and ${instruction.second}", level)
                 val first = findLocationOf(instruction.first, knownLocations, remainingUnknowns, level + 1)
-                    .also { println(it, level) }
+                    .also { log(it, level) }
                     ?: continue
                 val second = findLocationOf(instruction.second, knownLocations, remainingUnknowns, level + 1)
-                    .also { println(it, level) }
+                    .also { log(it, level) }
                     ?: continue
                 val location = (first + second) / 2
                 knownLocations[instruction.name] = location
@@ -107,19 +110,25 @@ fun findLocationOf(
     - the C/C++ implementation: https://github.com/Z3Prover/z3/
     - packaged for Java by https://github.com/tudo-aqua/z3-turnkey
  */
-private fun findTheBigX(input: List<String>): String {
-    val instructions = input.parseLocationInstructions()
-    // TODO Filter instructions connected to "X". All the others are too much so that the system has no solution.
+fun List<String>.findTheLocationOf(name: String): String {
+    val instructions = parseLocationInstructions()
+
+    // "there are a lot of extra unrelated instructions in there for non-shovel things"
+    // -> use only what is transitively connected to the specified name
+    val connected = instructions.collectAllInstructionsConnectedTo(name)
+
+    logger.info { "original instructions: ${instructions.size}" }
+    logger.info { "instructions connected to $name: ${connected.size}" }
 
     Context().use { ctx ->
         with(Vec2Solver(ctx)) {
 
-            instructions.forEach { instruction ->
+            connected.forEach { instruction ->
                 when (instruction) {
                     is At -> {
                         eq(
-                            variable(instruction.name),
-                            constant(instruction.location.x, instruction.location.y),
+                            instruction.name.v(),
+                            instruction.location.c(),
                         )
                     }
 
@@ -127,29 +136,78 @@ private fun findTheBigX(input: List<String>): String {
                         // a between b and c ->     a.loc = (b.loc + c.loc) / 2
                         //                   -> 2 * a.loc = b.loc + c.loc
                         eq(
-                            mul(variable(instruction.name), 2),
-                            add(variable(instruction.first), variable(instruction.second)),
+                            instruction.name.v() * 2,
+                            instruction.first.v() + instruction.second.v(),
                         )
                     }
 
                     is RelativeTo -> {
                         eq(
-                            variable(instruction.name),
-                            add(variable(instruction.other), constant(instruction.offset.x, instruction.offset.y)),
+                            instruction.name.v(),
+                            instruction.other.v() + instruction.offset.c(),
                         )
                     }
                 }
             }
 
             val solution = solve()
-            if (solution != null) {
-                solution.get("X")?.let { (x, y) -> return "$x,$y" }
+            if (solution == null) {
+                error("System is unsatisfiable (no exact integer solution exists).")
             } else {
-                println("System is unsatisfiable (no exact integer solution exists).")
+                solution.get(name)?.let { (x, y) -> return "$x,$y" }
             }
-            return ""
+            error("System is solved but provides no solution for $name")
         }
     }
+}
+
+private fun List<Instruction>.collectAllInstructionsConnectedTo(name: String): List<Instruction> {
+    val collected = mutableSetOf<Instruction>()
+    val collectedNames = mutableSetOf<String>()
+
+    fun collectConnectedTo(name: String) {
+        if (!collectedNames.add(name)) {
+            // already seen
+            return
+        }
+        forEach { instruction ->
+            when (instruction) {
+                is At -> if (instruction.name == name) {
+                    // terminal, add and nothing more
+                    collected.add(instruction)
+                }
+
+                is Between -> {
+                    if (instruction.name == name) {
+                        collected.add(instruction)
+                        collectConnectedTo(instruction.first)
+                        collectConnectedTo(instruction.second)
+                    } else if (instruction.first == name) {
+                        collected.add(instruction)
+                        collectConnectedTo(instruction.name)
+                        collectConnectedTo(instruction.second)
+                    } else if (instruction.second == name) {
+                        collected.add(instruction)
+                        collectConnectedTo(instruction.name)
+                        collectConnectedTo(instruction.first)
+                    }
+                }
+
+                is RelativeTo -> {
+                    if (instruction.name == name) {
+                        collected.add(instruction)
+                        collectConnectedTo(instruction.other)
+                    } else if (instruction.other == name) {
+                        collected.add(instruction)
+                        collectConnectedTo(instruction.name)
+                    }
+                }
+            }
+        }
+    }
+
+    collectConnectedTo(name)
+    return collected.toList()
 }
 
 
@@ -160,22 +218,22 @@ class Vec2Solver(private val ctx: Context) {
     private val variables = mutableMapOf<String, Vec2>()
 
     /** Retrieves an existing named vector variable or creates a new one. */
-    fun variable(name: String): Vec2 = variables.getOrPut(name) {
-        Vec2(ctx.mkIntConst("${name}_x"), ctx.mkIntConst("${name}_y"))
+    fun String.v(): Vec2 = variables.getOrPut(this) {
+        Vec2(ctx.mkIntConst("${this}_x"), ctx.mkIntConst("${this}_y"))
     }
 
     /** Creates an unnamed literal 2D integer vector constant. */
-    fun constant(x: Int, y: Int): Vec2 =
+    fun Coordinates.c(): Vec2 =
         Vec2(ctx.mkInt(x), ctx.mkInt(y))
 
     /** Vector addition: a + b */
-    fun add(a: Vec2, b: Vec2): Vec2 =
-        Vec2(ctx.mkAdd(a.x, b.x), ctx.mkAdd(a.y, b.y))
+    operator fun Vec2.plus(b: Vec2): Vec2 =
+        Vec2(ctx.mkAdd(x, b.x), ctx.mkAdd(y, b.y))
 
     /** Scalar multiplication: v * s */
-    fun mul(v: Vec2, scalar: Int): Vec2 {
+    operator fun Vec2.times(scalar: Int): Vec2 {
         val s = ctx.mkInt(scalar)
-        return Vec2(ctx.mkMul(v.x, s), ctx.mkMul(v.y, s))
+        return Vec2(ctx.mkMul(x, s), ctx.mkMul(y, s))
     }
 
     /** Adds an equality constraint (lhs == rhs) to the system of equations. */
@@ -186,7 +244,9 @@ class Vec2Solver(private val ctx: Context) {
 
     /** Solves the system and returns a lookup function for any variable name. */
     fun solve(): SolvedModel? {
-        if (solver.check() != Status.SATISFIABLE) return null
+        val status = solver.check()
+        logger.info { "solver status: $status" }
+        if (status != Status.SATISFIABLE) return null
         return SolvedModel(solver.model, variables)
     }
 }
@@ -203,7 +263,6 @@ class SolvedModel(
     }
 }
 
-
 fun <T> Map<String, List<T>>.removeAt(name: String, index: Int): Map<String, List<T>> {
     get(name)?.let { list ->
         val map = if (list.size == 1) {
@@ -218,6 +277,4 @@ fun <T> Map<String, List<T>>.removeAt(name: String, index: Int): Map<String, Lis
 
 private fun String.indent(level: Int) = " ".repeat(level) + this
 
-private fun println(message: Any?, level: Int) {
-    println(message.toString().indent(level))
-}
+private fun log(message: Any?, level: Int) = logger.debug { message.toString().indent(level) }
