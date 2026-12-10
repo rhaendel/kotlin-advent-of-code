@@ -1,12 +1,15 @@
 package de.ronny_h.aoc.year2026.day07
 
 import com.microsoft.z3.*
+import com.microsoft.z3.Status.SATISFIABLE
+import com.microsoft.z3.Status.UNSATISFIABLE
 import de.ronny_h.aoc.AdventOfCode
 import de.ronny_h.aoc.extensions.grids.Coordinates
 import de.ronny_h.aoc.year2026.day07.Instruction.*
 import io.github.oshai.kotlinlogging.KotlinLogging
 
-fun main() = LavaFlows().run("11063,10112", "")
+
+fun main() = LavaFlows().run("11063,10112", "19168,18757")
 
 private val logger = KotlinLogging.logger {}
 
@@ -117,10 +120,10 @@ fun List<String>.findTheLocationOf(name: String): String {
     // -> use only what is transitively connected to the specified name
     val connected = instructions.collectAllInstructionsConnectedTo(name)
 
-    logger.info { "original instructions: ${instructions.size}" }
-    logger.info { "instructions connected to $name: ${connected.size}" }
+    logger.debug { "original instructions: ${instructions.size}" }
+    logger.debug { "instructions connected to $name: ${connected.size}" }
 
-    Context().use { ctx ->
+    Context(mapOf("unsat_core" to "true")).use { ctx ->
         with(Vec2Solver(ctx)) {
 
             connected.forEach { instruction ->
@@ -150,13 +153,8 @@ fun List<String>.findTheLocationOf(name: String): String {
                 }
             }
 
-            val solution = solve()
-            if (solution == null) {
-                error("System is unsatisfiable (no exact integer solution exists).")
-            } else {
-                solution.get(name)?.let { (x, y) -> return "$x,$y" }
-            }
-            error("System is solved but provides no solution for $name")
+            return solve(name)?.let { (x, y) -> "$x,$y" }
+                ?: error("System is unsatisfiable (no exact integer solution exists).")
         }
     }
 }
@@ -211,20 +209,27 @@ private fun List<Instruction>.collectAllInstructionsConnectedTo(name: String): L
 }
 
 
-data class Vec2(val x: ArithExpr<IntSort>, val y: ArithExpr<IntSort>)
+data class Vec2(val x: ArithExpr<RealSort>, val y: ArithExpr<RealSort>)
 
 class Vec2Solver(private val ctx: Context) {
     private val solver: Solver = ctx.mkSolver()
     private val variables = mutableMapOf<String, Vec2>()
 
+    init {
+        val p = ctx.mkParams()
+        p.add("unsat_core", true)
+        p.add("core.minimize", true)
+        solver.setParameters(p)
+    }
+
     /** Retrieves an existing named vector variable or creates a new one. */
     fun String.v(): Vec2 = variables.getOrPut(this) {
-        Vec2(ctx.mkIntConst("${this}_x"), ctx.mkIntConst("${this}_y"))
+        Vec2(ctx.mkRealConst("${this}_x"), ctx.mkRealConst("${this}_y"))
     }
 
     /** Creates an unnamed literal 2D integer vector constant. */
     fun Coordinates.c(): Vec2 =
-        Vec2(ctx.mkInt(x), ctx.mkInt(y))
+        Vec2(ctx.mkReal(x), ctx.mkReal(y))
 
     /** Vector addition: a + b */
     operator fun Vec2.plus(b: Vec2): Vec2 =
@@ -232,34 +237,44 @@ class Vec2Solver(private val ctx: Context) {
 
     /** Scalar multiplication: v * s */
     operator fun Vec2.times(scalar: Int): Vec2 {
-        val s = ctx.mkInt(scalar)
+        val s = ctx.mkReal(scalar)
         return Vec2(ctx.mkMul(x, s), ctx.mkMul(y, s))
     }
 
     /** Adds an equality constraint (lhs == rhs) to the system of equations. */
     fun eq(lhs: Vec2, rhs: Vec2) {
-        solver.add(ctx.mkEq(lhs.x, rhs.x))
-        solver.add(ctx.mkEq(lhs.y, rhs.y))
+        val trackX = ctx.mkBoolConst("${lhs.x} = ${rhs.x}")
+        val trackY = ctx.mkBoolConst("${lhs.y} = ${rhs.y}")
+        solver.assertAndTrack(ctx.mkEq(lhs.x, rhs.x), trackX)
+        solver.assertAndTrack(ctx.mkEq(lhs.y, rhs.y), trackY)
     }
 
-    /** Solves the system and returns a lookup function for any variable name. */
-    fun solve(): SolvedModel? {
+    /** Solves the system and returns the solution for the given variable [name]. */
+    fun solve(name: String): Coordinates? {
+        val (x, y) = variables[name] ?: return null
+        solver.add(ctx.mkIsInteger(x))
+        solver.add(ctx.mkIsInteger(y))
         val status = solver.check()
-        logger.info { "solver status: $status" }
-        if (status != Status.SATISFIABLE) return null
-        return SolvedModel(solver.model, variables)
-    }
-}
 
-class SolvedModel(
-    private val model: Model,
-    private val variables: Map<String, Vec2>,
-) {
-    fun get(name: String): Coordinates? {
-        val solution = variables[name] ?: return null
-        val x = (model.evaluate(solution.x, true) as IntNum).int
-        val y = (model.evaluate(solution.y, true) as IntNum).int
-        return Coordinates(x, y)
+        logger.debug { "solver status: $status" }
+        return when (status) {
+            UNSATISFIABLE -> {
+                // log the equations that make the system unsatisfiable
+                for (coreExpr in solver.getUnsatCore()) {
+                    logger.warn { coreExpr }
+                }
+                null
+            }
+
+            SATISFIABLE -> {
+                val solution = variables[name] ?: return null
+                val x = (solver.model.evaluate(solution.x, true) as RatNum)
+                val y = (solver.model.evaluate(solution.y, true) as RatNum)
+                Coordinates(x.numerator.int, y.numerator.int)
+            }
+
+            else -> null
+        }
     }
 }
 
