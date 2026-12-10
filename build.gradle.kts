@@ -1,6 +1,6 @@
 buildscript {
     dependencies {
-        // Override transitive dependency of kover-gradle-plugin 0.9.9 due to a security issue.
+        // Override transitive dependency of kover-gradle-plugin 0.9.11 due to a security issue.
         // See https://github.com/rhaendel/kotlin-advent-of-code/security/dependabot/2
         classpath("org.freemarker:freemarker:2.3.35")
     }
