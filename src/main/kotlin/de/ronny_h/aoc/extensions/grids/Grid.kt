@@ -131,6 +131,15 @@ abstract class Grid<T>(
         if (element == value) Coordinates(x, y) else null
     }.filterNotNull().first()
 
+    /**
+     * Returns all elements matching the given [value].
+     *
+     * @throws NoSuchElementException If no matching element can be found.
+     */
+    fun findAll(value: T): List<Coordinates> = forEachElement { x, y, element ->
+        if (element == value) Coordinates(x, y) else null
+    }.filterNotNull().toList()
+
     override fun toString(): String = toString(setOf())
 
     /**
