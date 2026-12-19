@@ -75,7 +75,7 @@ fun List<String>.parseButtons(): List<Button> = single().trim('[', ']').split("]
             it == "bksp" -> Backspace
             it == "oct" -> ToOctal
             it.contains("->") -> {
-                val (first, second) = it.split("->")
+                val [first, second] = it.split("->")
                 Replace(first.toInt(), second.toInt())
             }
 

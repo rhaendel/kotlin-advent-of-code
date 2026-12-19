@@ -31,7 +31,7 @@ class GridOfLights(input: List<String>) {
 
     init {
         input.forEach { line ->
-            val (from, to) = line.split("-")
+            val [from, to] = line.split("-")
             val fromId = from.toInt()
             val directNeighbours = to.split(',').map(String::toInt)
             // connections are provided undirected -> we have to collect both directions
