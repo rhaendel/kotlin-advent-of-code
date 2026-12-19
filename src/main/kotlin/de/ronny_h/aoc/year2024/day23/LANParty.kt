@@ -25,7 +25,7 @@ class Network(input: List<String>) {
 
     init {
         val mutableConnections: MutableMap<String, MutableSet<String>> = mutableMapOf()
-        input.map {
+        input.forEach {
             val (a, b) = it.split("-")
             mutableConnections.getOrPut(a) { mutableSetOf() }.add(b)
             mutableConnections.getOrPut(b) { mutableSetOf() }.add(a)

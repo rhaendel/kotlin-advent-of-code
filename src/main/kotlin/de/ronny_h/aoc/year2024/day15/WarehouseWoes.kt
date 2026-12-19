@@ -56,7 +56,7 @@ abstract class Warehouse(input: List<String>) : Grid<Char>(input, '#') {
     protected abstract fun tryToMove(from: Coordinates, direction: Direction, thing: Char): Boolean
 
     fun moveRobot(movements: List<Direction>) {
-        movements.fold(find(robot)) { position, direction ->
+        val _ = movements.fold(find(robot)) { position, direction ->
             if (tryToMove(position, direction, robot)) {
                 position + direction
             } else {

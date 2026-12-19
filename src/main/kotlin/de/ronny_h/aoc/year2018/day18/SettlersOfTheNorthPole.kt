@@ -89,7 +89,7 @@ class LumberAcre(height: Int, width: Int) : Grid<Char>(height, width, OUTSIDE) {
     fun totalResourceValue(): Int {
         var wooded = 0
         var lumberyards = 0
-        forEachElement { _, _, element ->
+        val _ = forEachElement { _, _, element ->
             if (element == TREE) wooded++
             else if (element == LUMBER) lumberyards++
         }.last()

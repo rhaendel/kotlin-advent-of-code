@@ -33,12 +33,11 @@ class AreaGrid(private val coordinates: List<Coordinates>) {
         this.max = boundaries.second
         val mutableGrid = mutableMapOf<Coordinates, Coordinates>()
         allGridCoordinates()
-            .map { current ->
+            .forEach { current ->
                 coordinates
                     .minByUniqueOrNull { it.taxiDistanceTo(current) }
                     ?.let { mutableGrid[current] = it }
             }
-            .last()
         grid = mutableGrid.toMap()
     }
 

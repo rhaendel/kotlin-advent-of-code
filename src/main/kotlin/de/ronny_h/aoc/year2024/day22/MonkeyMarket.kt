@@ -53,7 +53,7 @@ class MonkeyMarket : AdventOfCode<Long>(2024, 22) {
         buyers.forEach {
             var index = 4
             val seenForThatBuyer = mutableSetOf<List<Int>>()
-            it.priceChanges.windowed(4) { ephemeralSequence ->
+            val _ = it.priceChanges.windowed(4) { ephemeralSequence ->
                 val sequence = ephemeralSequence.toList()
                 // the hiding spot is sold on the first occurrence of a sequence -> don't add up values for later ones
                 if (seenForThatBuyer.add(sequence)) {

@@ -55,7 +55,7 @@ class AllInASingleNight : AdventOfCode<Int>(2015, 9) {
                 val color = if (it.weight == 0) " color=grey48 fontcolor=grey48" else ""
                 out.println("  ${indexOf[it.from]} -- ${indexOf[it.to]} [label=${it.weight}$color]")
             }
-            path.windowed(2) { (from, to) ->
+            val _ = path.windowed(2) { (from, to) ->
                 out.println("  $from -- $to [color=red]")
             }
 

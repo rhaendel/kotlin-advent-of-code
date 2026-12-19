@@ -18,7 +18,7 @@ class KnightsOfTheDinnerTable : AdventOfCode<Int>(2015, 13) {
         val allGuests = map { it.person }.toSet().toList()
         return permutationsOf(allGuests).maxOf { guests ->
             var happiness = 0
-            guests.windowed(2) { (person, nextTo) ->
+            val _ = guests.windowed(2) { (person, nextTo) ->
                 happiness += happinessChange(person, nextTo)
             }
             happiness += happinessChange(guests.first(), guests.last())

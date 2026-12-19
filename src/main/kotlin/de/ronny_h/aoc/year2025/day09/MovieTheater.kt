@@ -38,12 +38,10 @@ class Polygon(input: List<Coordinates>) {
     private fun Coordinates.isInRectangle(a: Coordinates, b: Coordinates): Boolean =
         x in rangeBetween(a.x, b.x) && y in rangeBetween(a.y, b.y)
 
-    private fun List<Coordinates>.toLineSegments(): List<LineSegment> = buildList {
-        this@toLineSegments.windowed(2) { (a, b) ->
-            add(LineSegment(a, b))
-        }
-        add(LineSegment(this@toLineSegments.last(), this@toLineSegments.first()))
-    }
+    private fun List<Coordinates>.toLineSegments(): List<LineSegment> =
+        windowed(2) { (a, b) ->
+            LineSegment(a, b)
+        } + LineSegment(last(), first())
 }
 
 data class LineSegment(val s: Coordinates, val t: Coordinates) {
