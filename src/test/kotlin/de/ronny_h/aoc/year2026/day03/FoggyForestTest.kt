@@ -55,7 +55,7 @@ val FoggyForestTest by testSuite {
             """ to 30,
         ),
         { i, pair -> "$i: ${pair.second}" }
-    ) { (input, expected) ->
+    ) { [input, expected] ->
         FoggyForest().part1(input.asList()) shouldBe expected
     }
 
@@ -128,7 +128,7 @@ val FoggyForestTest by testSuite {
             """ to 196,
         ),
         { i, pair -> "$i: ${pair.second}" }
-    ) { (input, expected) ->
+    ) { [input, expected] ->
         FoggyForest().part2(input.asList()) shouldBe expected
     }
 

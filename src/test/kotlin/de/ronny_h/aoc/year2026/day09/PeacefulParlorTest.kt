@@ -48,7 +48,7 @@ val PeacefulParlorTest by testSuite {
                 LJLJL----J
             """ to 1853455,
         ),
-    ) { (input, microseconds) ->
+    ) { [input, microseconds] ->
         PeacefulParlor().part1(input.asList()) shouldBe microseconds
     }
 

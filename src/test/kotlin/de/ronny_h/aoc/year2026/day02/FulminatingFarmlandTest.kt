@@ -14,7 +14,7 @@ val FulminatingFarmlandTest by testSuite {
             "vbgyor" to 30,
             "vvvvvv" to 35,
         )
-    ) { (program, distance) ->
+    ) { [program, distance] ->
         FulminatingFarmland().part1(listOf(program)) shouldBe distance
     }
 
@@ -26,7 +26,7 @@ val FulminatingFarmlandTest by testSuite {
             "groovyyoyo" to 55,
             "roygbvroygbvroygbv" to 103,
         )
-    ) { (program, distance) ->
+    ) { [program, distance] ->
         FulminatingFarmland().part2(listOf(program)) shouldBe distance
     }
 }
